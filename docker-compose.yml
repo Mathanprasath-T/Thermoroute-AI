@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 1. Frontend Web Dashboard
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # 2. Express.js + Socket.IO Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/thermoroute
+      - JWT_SECRET=thermoroute_super_secret_jwt_key_2026
+      - ML_SERVICE_URL=http://ml-service:8000
+    depends_on:
+      - ml-service
+      - mongodb
+    restart: unless-stopped
+
+  # 3. Python FastAPI Machine Learning Microclimate Service
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    restart: unless-stopped
+
+  # 4. MongoDB Database
+  mongodb:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

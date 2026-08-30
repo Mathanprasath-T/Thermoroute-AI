@@ -1,0 +1,19 @@
+{
+  "thermal_model": {
+    "type": "RandomForest+GradientBoosting",
+    "temp_r2": 0.986620941179289,
+    "temp_mae": 0.49460901714342903,
+    "risk_r2": 0.9879127375998427,
+    "risk_mae": 0.018183545353204246,
+    "trained_samples": 8000
+  },
+  "degradation_model": {
+    "type": "RandomForest+GradientBoosting",
+    "quality_r2": 0.989075348487435,
+    "quality_mae": 2.1272195831426552,
+    "shelf_r2": 0.9978893914993139,
+    "shelf_mae": 1.8555972008133603,
+    "trained_samples": 8000
+  },
+  "status": "trained_and_ready"
+}

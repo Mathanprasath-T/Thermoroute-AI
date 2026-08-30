@@ -1,0 +1,23 @@
+{
+  "name": "thermoroute-monorepo",
+  "version": "1.0.0",
+  "description": "ThermoRoute - Hyperlocal Cold-Chain Intelligence & Thermal Routing Platform",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:ml": "cd ml-service && python app.py",
+    "test:backend": "cd backend && node test_backend.js",
+    "test:ml": "cd ml-service && python test_ml.py",
+    "build:frontend": "cd frontend && npm run build"
+  },
+  "keywords": [
+    "cold-chain",
+    "thermal-routing",
+    "microclimate",
+    "food-spoilage",
+    "iot-simulation",
+    "explainable-ai"
+  ],
+  "author": "ThermoRoute Team",
+  "license": "MIT"
+}
