@@ -51,6 +51,10 @@ export const thermalAPI = {
   foodRisk: (data) => api.post('/thermal/food-risk', data)
 };
 
+export const weatherAPI = {
+  getCurrent: (lat, lon) => api.get('/weather/current', { params: { lat, lon } })
+};
+
 export const routeAPI = {
   getLandmarks: () => api.get('/routes/landmarks'),
   calculate: (data) => api.post('/routes/calculate', data),

@@ -146,6 +146,13 @@ export default function ThermalMap({
           maxZoom={19}
         />
 
+        <TileLayer
+          attribution='Weather data &copy; <a href="https://openweathermap.org/">OpenWeather</a>'
+          url="/api/weather/tiles/{z}/{x}/{y}"
+          opacity={0.55}
+          maxZoom={19}
+        />
+
         {/* 1. Thermal Microclimate Risk Zones (Circles / Polygons) */}
         {thermalZones.map((zone) => {
           let fillColor = '#10b981';
