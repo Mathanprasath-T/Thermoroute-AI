@@ -11,12 +11,12 @@ start "ThermoRoute - ML Service" cmd /k "cd /d "%~dp0ml-service" && python app.p
 timeout /t 2 /nobreak >nul
 
 echo [2/3] Starting Node.js Backend API Server (Port 5000)...
-start "ThermoRoute - Backend API" cmd /k "cd /d "%~dp0backend" && node server.js"
+start "ThermoRoute - Backend API" cmd /k "cd /d "%~dp0backend" && (if not exist node_modules\express npm ci) && node server.js"
 
 timeout /t 2 /nobreak >nul
 
 echo [3/3] Starting React Vite Frontend Web App (Port 3000)...
-start "ThermoRoute - Frontend Web" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+start "ThermoRoute - Frontend Web" cmd /k "cd /d "%~dp0frontend" && (if not exist node_modules\vite\bin\vite.js npm ci) && npm run dev"
 
 echo.
 echo ======================================================================

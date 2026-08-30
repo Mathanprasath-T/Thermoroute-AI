@@ -11,12 +11,12 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$Ro
 Start-Sleep -Seconds 2
 
 Write-Host "[2/3] Starting Node.js Backend Server (Port 5000)..." -ForegroundColor Yellow
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$Root\backend'; node server.js"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$Root\backend'; if (!(Test-Path 'node_modules\express')) { npm.cmd ci }; node server.js"
 
 Start-Sleep -Seconds 2
 
 Write-Host "[3/3] Starting React Frontend Web App (Port 3000)..." -ForegroundColor Yellow
-Start-Process cmd.exe -ArgumentList "/k", "cd /d `"$Root\frontend`" && npm run dev"
+Start-Process cmd.exe -ArgumentList "/k", "cd /d `"$Root\frontend`" && (if not exist node_modules\vite\bin\vite.js npm ci) && npm run dev"
 
 Write-Host "`n======================================================================" -ForegroundColor Green
 Write-Host "  All ThermoRoute services launched successfully!" -ForegroundColor Green

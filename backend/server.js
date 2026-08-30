@@ -8,8 +8,10 @@ const cors = require('cors');
 const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const axios = require('axios');
+const path = require('path');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const authRoutes = require('./routes/authRoutes');
 const deliveryRoutes = require('./routes/deliveryRoutes');
@@ -66,6 +68,53 @@ app.use('/api/sensors', sensorRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/simulation', simulationRoutes);
+
+// OpenWeather data stays server-side so the API key is never exposed in the browser.
+app.get('/api/weather/current', async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  const apiKey = process.env.OPENWEATHER_API_KEY;
+
+  if (!apiKey) return res.status(503).json({ error: 'Weather service is not configured.' });
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return res.status(400).json({ error: 'Valid lat and lon query parameters are required.' });
+  }
+
+  try {
+    const { data } = await axios.get('https://api.openweathermap.org/data/2.5/weather', {
+      params: { lat, lon, units: 'metric', appid: apiKey },
+      timeout: 10000
+    });
+    res.json({
+      temperatureC: data.main.temp,
+      feelsLikeC: data.main.feels_like,
+      humidityPct: data.main.humidity,
+      condition: data.weather?.[0]?.description || 'Unknown',
+      observedAt: data.dt
+    });
+  } catch (error) {
+    res.status(error.response?.status || 502).json({ error: 'Unable to retrieve current weather data.' });
+  }
+});
+
+app.get('/api/weather/tiles/:z/:x/:y', async (req, res) => {
+  const { z, x, y } = req.params;
+  const apiKey = process.env.OPENWEATHER_API_KEY;
+  if (!apiKey) return res.status(503).end();
+  if (![z, x, y].every((value) => /^\d+$/.test(value))) return res.status(400).end();
+
+  try {
+    const response = await axios.get(`https://tile.openweathermap.org/map/temp_new/${z}/${x}/${y}.png`, {
+      params: { appid: apiKey },
+      responseType: 'arraybuffer',
+      timeout: 10000
+    });
+    res.set('Cache-Control', 'public, max-age=600');
+    res.type(response.headers['content-type'] || 'image/png').send(response.data);
+  } catch (error) {
+    res.status(error.response?.status || 502).end();
+  }
+});
 
 // Root & Info endpoints
 app.get('/', (req, res) => {
