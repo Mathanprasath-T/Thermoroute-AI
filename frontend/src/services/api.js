@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: 'https://thermoroute-ai-2.onrender.com/api',  // ✅ Updated to use your Render backend
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'
@@ -79,7 +79,6 @@ export const analyticsAPI = {
   getHeatZones: () => api.get('/analytics/heat-zones'),
   getAuditReport: (deliveryId) => api.get('/analytics/report', { params: { deliveryId } })
 };
-
 
 export const simulationAPI = {
   getState: () => api.get('/simulation/state'),
